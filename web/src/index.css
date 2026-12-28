@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Device breakpoints (Tailwind v4)
+   - xs (small phone):      360px  (e.g. compact Android / iPhone SE)
+   - sm-phone (mid phone):  414px  (e.g. standard smartphones)
+   - sm (large phone):      640px  (e.g. Pro Max / landscape phones)
+   - md (tablet):           768px  (e.g. iPad portrait)
+   - lg (laptop):           1024px (e.g. small laptops / iPad landscape)
+   - xl (PC / desktop):     1280px (standard desktop monitors)
+   - 2xl (wide desktop):    1536px (large monitors)
+   - vr (VR / ultrawide):   1920px (VR browser / 1080p+ ultrawide)
+*/
+@theme {
+  --breakpoint-xs: 22.5rem;      /* 360px */
+  --breakpoint-sm-phone: 25.875rem; /* 414px */
+  --breakpoint-sm: 40rem;        /* 640px */
+  --breakpoint-md: 48rem;        /* 768px */
+  --breakpoint-lg: 64rem;        /* 1024px */
+  --breakpoint-xl: 80rem;        /* 1280px */
+  --breakpoint-2xl: 96rem;       /* 1536px */
+  --breakpoint-vr: 120rem;       /* 1920px */
+}
+
+:root {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+  background-color: #f8fafc;
+}
+
+body {
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spinSmooth {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 215, 144, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 215, 144, 0); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.et-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(8, 21, 56, 0.2);
+  border-top-color: #081538;
+  border-radius: 999px;
+  animation: spinSmooth 0.65s linear infinite;
+  display: inline-block;
+}

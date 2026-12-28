@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.jks
+*.keystore
+key.properties
+android/local.properties
+mobile/android/local.properties
+mobile/android/key.properties
+
+# Android / Flutter artifacts
+*.apk
+*.aab
+*.ipa
+
+# Backups & logs
+backups/
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
