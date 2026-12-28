@@ -1,40 +1,116 @@
-# Dependencies
-node_modules/
+# A. Environment Variables and Secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.secret
+*.secrets
+secrets/
+credentials/
 
-# Build outputs
+# B. PostgreSQL & NeonDB (keep version-controlled migrations & RLS scripts)
+*.sql
+!backend/prisma/migrations/**/*.sql
+!backend/scripts/*.sql
+*.sql.gz
+*.dump
+*.backup
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+*.pgdata/
+pgdata/
+postgres-data/
+
+# Database exports and backups
+database-backups/
+db-backups/
+backups/
+dumps/
+exports/
+
+# C. Node.js and JavaScript
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/
 dist/
 build/
 coverage/
+.next/
+.nuxt/
+.output/
+*.tsbuildinfo
+
+# Flutter / Dart
 mobile/.dart_tool/
 mobile/build/
 mobile/.flutter-plugins
 mobile/.flutter-plugins-dependencies
 mobile/.packages
-
-# Environment & secrets
-.env
-.env.*
-!.env.example
-*.pem
-*.jks
-*.keystore
 key.properties
 android/local.properties
 mobile/android/local.properties
 mobile/android/key.properties
 
-# Android / Flutter artifacts
+# D. Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# E. IDE and Development Tools
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# F. Security Certificates and Credentials
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+id_rsa
+id_ed25519
+
+# G. Build and Deployment Artifacts
 *.apk
 *.aab
 *.ipa
+*.exe
+*.dll
+*.so
+*.class
+*.jar
+*.war
+*.zip
+*.tar
+*.gz
 
-# Backups & logs
-backups/
-*.log
-npm-debug.log*
-
-# OS & editor files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
+# H. Temporary Files
+tmp/
+temp/
+.cache/
+.parcel-cache/
+.turbo/
+.eslintcache
+*.tmp
+*.temp
