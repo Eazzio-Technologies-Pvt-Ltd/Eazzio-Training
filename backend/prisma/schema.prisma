@@ -1,0 +1,317 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Track {
+  WEBINAR
+  SEMINAR
+  CORPORATE
+}
+
+enum SessionMode {
+  ONLINE
+  ONSITE
+  HYBRID
+}
+
+enum SessionStatus {
+  DRAFT
+  REQUESTED
+  PUBLISHED
+  STAFF_ASSIGNED
+  IN_PROGRESS
+  COMPLETION_UPLOADED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum AttendanceStatus {
+  UNMARKED
+  PRESENT
+  ABSENT
+}
+
+enum LeadType {
+  INTEREST
+  CORPORATE
+  COLLEGE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CLOSED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  STAFF
+  USER
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+model Company {
+  id                 String             @id @default(cuid())
+  name               String
+  slug               String             @unique
+  plan               String             @default("STARTER_MONTHLY")
+  priceCents         Int                @default(3999) // $39.99 / month
+  currency           String             @default("USD")
+  subscriptionStatus SubscriptionStatus @default(TRIAL)
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  users         AdminUser[]
+  services      Service[]
+  sessions      Session[]
+  registrations Registration[]
+  leads         Lead[]
+}
+
+model Session {
+  id               String        @id @default(cuid())
+  companyId        String?
+  company          Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  slug             String        @unique
+  title       String
+  track       Track
+  description String
+  outcomes    String?
+  agenda      String?
+  mode        SessionMode
+  venue       String?
+  trainerName String?       // Placeholder allowed until confirmed
+  startAt     DateTime      // Stored in UTC
+  endAt       DateTime      // Stored in UTC
+  pricePaise  Int           // Smallest currency unit (e.g. 19900 = ₹199)
+  currency    String        @default("INR")
+  capacity    Int
+  seatsTaken  Int           @default(0)
+  status           SessionStatus @default(DRAFT)
+  meetingLink      String?       // NEVER expose on public GET endpoints
+  assignedStaffId  String?
+  assignedStaff    AdminUser?    @relation("AssignedSessions", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  serviceId        String?
+  completionImages String[]      @default([])
+  completionNotes  String?
+  completedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  registrations Registration[]
+
+  @@index([status, startAt])
+  @@index([track, status])
+}
+
+model Registration {
+  id            String           @id @default(cuid())
+  companyId     String?
+  company       Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  bookingRef    String           @unique
+  sessionId     String
+  session       Session          @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  name          String
+  mobile        String           // E.164 international format
+  email         String
+  city          String?
+  organisation  String?
+  paymentStatus PaymentStatus    @default(PENDING)
+  attendance    AttendanceStatus @default(UNMARKED)
+  consent       Boolean          @default(false)
+  consentAt     DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  payments Payment[]
+  voucher  Voucher?
+
+  @@index([sessionId, paymentStatus])
+  @@index([email])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  registrationId    String
+  registration      Registration  @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  webhookEventId    String?       @unique // Idempotency key for webhooks
+  amountPaise       Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(PENDING)
+  rawStatus         String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([registrationId])
+}
+
+model Lead {
+  id            String     @id @default(cuid())
+  companyId     String?
+  company       Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  type          LeadType   @default(INTEREST)
+  name          String
+  organisation  String?
+  email         String
+  mobile        String     // E.164 international format
+  teamSize      String?
+  location      String?
+  topic         String?
+  preferredDate DateTime?
+  interest      String     // webinar | seminar | corporate | college | tctc | books | payroll
+  source        String     @default("training-web")
+  message       String?
+  consent       Boolean    @default(false)
+  consentAt     DateTime   @default(now())
+  status           LeadStatus @default(NEW)
+  workflowStatus   String     @default("REQUESTED") // REQUESTED | QUOTED | ACCEPTED | ADVANCE_PAID | TRAINER_ASSIGNED | DELIVERED | BALANCE_PAID | COMPLETED
+  quotedHeadcount  Int?
+  quoteAmountPaise Int?
+  advancePaidPaise Int?
+  balancePaidPaise Int?
+  assignedStaffId  String?
+  completionImage  String?
+  workflowNotes    String?
+  participants     Participant[]
+  createdAt        DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([email])
+  @@index([type, status])
+}
+
+model Participant {
+  id         String    @id @default(cuid())
+  leadId     String
+  lead       Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  name       String
+  email      String
+  mobile     String?
+  consent    Boolean   @default(false)
+  consentAt  DateTime?
+  attendance  String       @default("UNMARKED") // UNMARKED | PRESENT | ABSENT
+  certificate Certificate?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([leadId, email])
+  @@index([leadId])
+}
+
+model Certificate {
+  id             String      @id @default(cuid())
+  code           String      @unique
+  participantId  String      @unique
+  participant    Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  leadId         String
+  recipientName  String
+  recipientEmail String
+  courseTitle    String
+  issuedAt       DateTime    @default(now())
+
+  @@index([leadId])
+  @@index([recipientEmail])
+}
+
+model Voucher {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  registrationId String       @unique
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  valuePaise     Int          @default(50000) // ₹500
+  currency       String       @default("INR")
+  expiresAt      DateTime
+  redeemed       Boolean      @default(false)
+  redeemedAt     DateTime?
+  createdAt      DateTime     @default(now())
+}
+
+model AdminUser {
+  id               String    @id @default(cuid())
+  companyId        String?
+  company          Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  email            String    @unique
+  passwordHash     String
+  name             String
+  mobile           String?
+  organisation     String?
+  city             String?
+  consent          Boolean   @default(false)
+  consentAt        DateTime?
+  role             AdminRole @default(STAFF)
+  isActive         Boolean   @default(true)
+  assignedSessions Session[] @relation("AssignedSessions")
+  refreshTokens    RefreshToken[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model EmailOtp {
+  id        String    @id @default(cuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, expiresAt])
+}
+
+model Service {
+  id           String   @id @default(cuid())
+  companyId    String?
+  company      Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  slug         String   @unique
+  section      String   // students | colleges | businesses | custom
+  sectionTitle String   // FOR STUDENTS AND FRESHERS | FOR COLLEGES | FOR BUSINESSES | CUSTOM
+  name         String
+  summary      String
+  covers       String?
+  forWhom      String?
+  duration     String?
+  price        String   @default("Quoted on request")
+  extra        String?
+  action       String   @default("request") // book | request
+  isCustom     Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([section, isActive, sortOrder])
+}

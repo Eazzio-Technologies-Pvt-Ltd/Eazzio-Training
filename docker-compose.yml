@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eazzio-training-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eazzio
+      POSTGRES_PASSWORD: eazzio_local_dev_password
+      POSTGRES_DB: eazzio_training
+    ports:
+      - "5433:5432"
+    volumes:
+      - eazzio_training_pgdata:/var/lib/postgresql/data
+
+volumes:
+  eazzio_training_pgdata:
