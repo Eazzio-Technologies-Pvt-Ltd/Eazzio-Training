@@ -147,8 +147,7 @@ export default function Training() {
       <header className="et-nav">
         <div className="training-container et-nav-inner">
           <Link to="/" className="et-brand">
-            <span className="et-brand-dot" />
-            <span>Eazzio <strong>Training</strong></span>
+            <img src="/eazzio-training-logo.png" alt="Eazzio Training" style={{ height: 34, width: 'auto', display: 'block' }} />
           </Link>
           <nav className="et-nav-links">
             <a href="#services">Services</a>

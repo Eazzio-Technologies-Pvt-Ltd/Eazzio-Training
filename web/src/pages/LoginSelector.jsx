@@ -40,13 +40,8 @@ export default function LoginSelector() {
       </Helmet>
 
       {/* Wordmark */}
-      <Link to="/" className="no-underline flex flex-col items-center gap-1 mb-8 select-none">
-        <span className="text-4xl font-extrabold tracking-tight" style={{ color: '#081538' }}>
-          e<span style={{ color: '#00d790' }}>a</span>zzio
-        </span>
-        <span className="text-xs font-bold tracking-[0.22em] uppercase" style={{ color: '#00b87c' }}>
-          Training Portal
-        </span>
+      <Link to="/" className="no-underline flex flex-col items-center mb-8 select-none">
+        <img src="/eazzio-training-logo.png" alt="Eazzio Training" className="h-14 w-auto object-contain" />
       </Link>
 
       <h1 className="text-3xl font-extrabold m-0" style={{ color: '#081538' }}>
