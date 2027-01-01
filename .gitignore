@@ -114,3 +114,8 @@ temp/
 .eslintcache
 *.tmp
 *.temp
+
+# I. Internal docs & agent files (kept local, never pushed to GitHub)
+AGENTS.md
+docs/
+*.docx
