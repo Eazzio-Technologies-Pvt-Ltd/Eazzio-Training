@@ -841,8 +841,11 @@ const addStaff = async (req, res) => {
     await db.emailOtp.create({
       data: { email: trimmedEmail, codeHash: hashPassword(code), expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
     });
-    const setupLink = `http://localhost:5173/client/forgot-password?email=${encodeURIComponent(trimmedEmail)}&code=${code}`;
-    console.log(`[DEV ONLY] Staff password setup link for ${trimmedEmail}: ${setupLink}`);
+    const appOrigin = (process.env.ALLOWED_ORIGIN || 'http://localhost:5173').split(',')[0].trim();
+    const setupLink = `${appOrigin}/client/forgot-password?email=${encodeURIComponent(trimmedEmail)}&code=${code}`;
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[DEV ONLY] Staff password setup link for ${trimmedEmail}: ${setupLink}`);
+    }
     return res.status(201).json({ success: true, staff, setupLink });
   } catch (error) {
     console.error('Add staff error:', error.message);
