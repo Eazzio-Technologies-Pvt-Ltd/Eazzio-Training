@@ -36,7 +36,8 @@ export default function Admin() {
   });
   const [createMsg, setCreateMsg] = useState('');
 
-  const [staffForm, setStaffForm] = useState({ name: '', email: '', mobile: '', password: '' });
+  const [staffForm, setStaffForm] = useState({ name: '', email: '', mobile: '', password: '', staffType: 'TRAINER', role: 'STAFF' });
+  const [editingStaff, setEditingStaff] = useState(null);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [setupLink, setSetupLink] = useState('');
   const [staffMsg, setStaffMsg] = useState('');
@@ -667,7 +668,7 @@ export default function Admin() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => { setStaffForm({ name: '', email: '', mobile: '', password: '' }); setStaffMsg(''); setSetupLink(''); setShowAddStaff(true); }}
+                    onClick={() => { setEditingStaff(null); setStaffForm({ name: '', email: '', mobile: '', password: '', staffType: 'TRAINER', role: 'STAFF' }); setStaffMsg(''); setSetupLink(''); setShowAddStaff(true); }}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-bold text-sm border-0 cursor-pointer"
                     style={{ background: '#00d790', color: '#081538' }}
                   >
@@ -680,23 +681,73 @@ export default function Admin() {
                   </div>
                 )}
                 {showAddStaff && (
-                  <Modal open={showAddStaff} title="Add New Staff Member" onClose={() => setShowAddStaff(false)}>
-                    <form onSubmit={async (e) => { await handleAddStaff(e); }} className="grid gap-3.5">
+                  <Modal open={showAddStaff} title={editingStaff ? 'Edit Staff Member' : 'Add New Staff Member'} onClose={() => { setShowAddStaff(false); setEditingStaff(null); }}>
+                    <form
+                      onSubmit={async (e) => {
+                        if (!editingStaff) {
+                          await handleAddStaff(e);
+                          return;
+                        }
+                        e.preventDefault();
+                        setStaffMsg('');
+                        const res = await fetch(`${API_BASE}/api/v1/training/admin/staff/${editingStaff.id}`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                          body: JSON.stringify({
+                            name: staffForm.name,
+                            mobile: staffForm.mobile,
+                            staffType: staffForm.staffType,
+                            role: staffForm.role,
+                            ...(staffForm.password ? { password: staffForm.password } : {}),
+                          }),
+                        });
+                        const d = await res.json().catch(() => ({}));
+                        if (res.ok && d.success) {
+                          toast.success('Staff updated!');
+                          setShowAddStaff(false);
+                          setEditingStaff(null);
+                          loadAll();
+                        } else {
+                          setStaffMsg(d.message || 'Unable to update staff.');
+                        }
+                      }}
+                      className="grid gap-3.5"
+                    >
                       <label className="grid gap-1 text-xs font-semibold text-slate-600">
                         Full Name *
                         <input required placeholder="e.g. Priya Sharma" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
                       </label>
+                      {!editingStaff && (
+                        <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                          Email *
+                          <input required type="email" placeholder="staff@eazzio.com" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                        </label>
+                      )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                          Staff Type *
+                          <select value={staffForm.staffType} onChange={(e) => setStaffForm({ ...staffForm, staffType: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal">
+                            <option value="TRAINER">Trainer</option>
+                            <option value="COORDINATOR">Coordinator</option>
+                          </select>
+                        </label>
+                        <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                          Mobile
+                          <input placeholder="+91 9876543210" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                        </label>
+                      </div>
+                      {editingStaff && (
+                        <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                          Access Role
+                          <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal">
+                            <option value="STAFF">STAFF</option>
+                            <option value="ADMIN">ADMIN</option>
+                          </select>
+                        </label>
+                      )}
                       <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                        Email *
-                        <input required type="email" placeholder="staff@eazzio.com" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
-                      </label>
-                      <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                        Mobile
-                        <input placeholder="+91 9876543210" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
-                      </label>
-                      <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                        Password * (min 8 chars)
-                        <input required type="password" minLength={8} placeholder="Set login password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                        {editingStaff ? 'New Password (optional, min 8 chars)' : 'Password * (min 8 chars)'}
+                        <input required={!editingStaff} type="password" minLength={8} placeholder={editingStaff ? 'Leave blank to keep current' : 'Set login password'} value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
                       </label>
                       {staffMsg && <div className="text-xs text-red-600">{staffMsg}</div>}
                       {setupLink && (
@@ -705,22 +756,44 @@ export default function Admin() {
                         </div>
                       )}
                       <div className="flex justify-end gap-2 pt-2">
-                        <button type="button" onClick={() => setShowAddStaff(false)} className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white cursor-pointer">Cancel</button>
-                        <button type="submit" className="px-4 py-2 rounded-lg font-bold text-sm border-0 cursor-pointer" style={{ background: '#00d790', color: '#081538' }}>Save Staff</button>
+                        <button type="button" onClick={() => { setShowAddStaff(false); setEditingStaff(null); }} className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white cursor-pointer">Cancel</button>
+                        <button type="submit" className="px-4 py-2 rounded-lg font-bold text-sm border-0 cursor-pointer" style={{ background: '#00d790', color: '#081538' }}>{editingStaff ? 'Update Staff' : 'Save Staff'}</button>
                       </div>
                     </form>
                   </Modal>
                 )}
                 <table className="w-full border-collapse text-sm">
-                  <thead><tr className="bg-slate-50 text-left text-xs uppercase text-slate-500"><th className="p-3">Name</th><th>Email</th><th>Role</th><th className="p-3">Status</th></tr></thead>
+                  <thead><tr className="bg-slate-50 text-left text-xs uppercase text-slate-500"><th className="p-3">Name</th><th>Email</th><th>Role</th><th className="p-3">Actions</th></tr></thead>
                   <tbody>
                     {staffList.map((st) => (
                       <tr key={st.id} className="border-t border-slate-100">
-                        <td className="p-3 font-semibold">{st.name}</td><td>{st.email}</td><td>{st.role}</td>
+                        <td className="p-3 font-semibold">{st.name}</td><td>{st.email}</td><td>{st.role}{st.organisation ? ` · ${st.organisation}` : ''}</td>
                         <td className="p-3">
-                          <button type="button" onClick={() => toggleUserActive(st, 'staff')} className="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer bg-white">
-                            {st.isActive === false ? 'Enable' : 'Disable'}
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingStaff(st);
+                                setStaffMsg('');
+                                setSetupLink('');
+                                setStaffForm({
+                                  name: st.name || '',
+                                  email: st.email || '',
+                                  mobile: st.mobile || '',
+                                  password: '',
+                                  staffType: st.organisation === 'Coordinator' ? 'COORDINATOR' : 'TRAINER',
+                                  role: st.role || 'STAFF',
+                                });
+                                setShowAddStaff(true);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer bg-white"
+                            >
+                              <Pencil size={12} /> Edit
+                            </button>
+                            <button type="button" onClick={() => toggleUserActive(st, 'staff')} className="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer bg-white">
+                              {st.isActive === false ? 'Enable' : 'Disable'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

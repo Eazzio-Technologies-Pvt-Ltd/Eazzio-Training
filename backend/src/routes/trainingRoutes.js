@@ -74,6 +74,7 @@ router.patch('/admin/leads/:id/workflow', requireRole('ADMIN'), adminController.
 router.get('/admin/export/:type', requireRole('ADMIN'), adminController.exportCsv);
 router.get('/admin/staff', requireRole('ADMIN'), adminController.listStaff);
 router.post('/admin/staff', requireRole('ADMIN'), adminController.addStaff);
+router.patch('/admin/staff/:id', requireRole('ADMIN'), adminController.updateStaff);
 router.patch('/admin/users/:id/active', requireRole('ADMIN'), adminController.toggleUserActive);
 router.get('/admin/clients', requireRole('ADMIN'), adminController.listClients);
 router.patch('/admin/sessions/:id/assign', requireRole('ADMIN'), adminController.assignStaff);

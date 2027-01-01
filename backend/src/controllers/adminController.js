@@ -810,7 +810,7 @@ const updateLeadWorkflow = async (req, res) => {
 // POST /api/v1/training/admin/staff (admin adds staff; returns password setup token/link)
 const addStaff = async (req, res) => {
   try {
-    const { name, email, mobile, password } = req.body || {};
+    const { name, email, mobile, password, staffType } = req.body || {};
     const trimmedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (!name || !trimmedEmail) {
       return res.status(400).json({ success: false, message: 'Name and email are required.' });
@@ -826,16 +826,18 @@ const addStaff = async (req, res) => {
     const crypto = require('crypto');
     const { hashPassword } = require('../middleware/auth');
     const chosenPassword = password && String(password).length >= 8 ? String(password) : crypto.randomBytes(16).toString('hex');
+    const safeType = staffType === 'COORDINATOR' ? 'Coordinator' : 'Trainer';
     const staff = await db.adminUser.create({
       data: {
         name: name.trim(),
         email: trimmedEmail,
         mobile: mobile || null,
+        organisation: safeType,
         role: 'STAFF',
         isActive: true,
         passwordHash: hashPassword(chosenPassword),
       },
-      select: { id: true, name: true, email: true, mobile: true, role: true, isActive: true },
+      select: { id: true, name: true, email: true, mobile: true, organisation: true, role: true, isActive: true },
     });
     const code = String(crypto.randomInt(100000, 999999));
     await db.emailOtp.create({
@@ -850,6 +852,35 @@ const addStaff = async (req, res) => {
   } catch (error) {
     console.error('Add staff error:', error.message);
     return res.status(500).json({ success: false, message: 'Unable to add staff.' });
+  }
+};
+
+// PATCH /api/v1/training/admin/staff/:id
+const updateStaff = async (req, res) => {
+  try {
+    const { name, mobile, staffType, role, password } = req.body || {};
+    const data = {};
+    if (name && String(name).trim()) data.name = String(name).trim();
+    if (mobile !== undefined) data.mobile = mobile ? String(mobile).trim() : null;
+    if (staffType) data.organisation = staffType === 'COORDINATOR' ? 'Coordinator' : 'Trainer';
+    if (role && ['STAFF', 'ADMIN'].includes(role)) data.role = role;
+    if (password && String(password).trim()) {
+      if (String(password).length < 8) {
+        return res.status(400).json({ success: false, message: 'Password must be at least 8 characters.' });
+      }
+      const { hashPassword } = require('../middleware/auth');
+      data.passwordHash = hashPassword(String(password));
+    }
+    const db = getPrisma();
+    const staff = await db.adminUser.update({
+      where: { id: req.params.id },
+      data,
+      select: { id: true, name: true, email: true, mobile: true, organisation: true, role: true, isActive: true },
+    });
+    return res.status(200).json({ success: true, staff });
+  } catch (error) {
+    console.error('Update staff error:', error.message);
+    return res.status(500).json({ success: false, message: 'Unable to update staff.' });
   }
 };
 
@@ -1057,6 +1088,7 @@ module.exports = {
   companySignup,
   updateLeadWorkflow,
   addStaff,
+  updateStaff,
   toggleUserActive,
   listClients,
   listAssignedRequests,
