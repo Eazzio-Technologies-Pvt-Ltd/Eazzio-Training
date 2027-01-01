@@ -36,7 +36,7 @@ export default function Admin() {
   });
   const [createMsg, setCreateMsg] = useState('');
 
-  const [staffForm, setStaffForm] = useState({ name: '', email: '', mobile: '' });
+  const [staffForm, setStaffForm] = useState({ name: '', email: '', mobile: '', password: '' });
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [setupLink, setSetupLink] = useState('');
   const [staffMsg, setStaffMsg] = useState('');
@@ -667,7 +667,7 @@ export default function Admin() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => { setStaffForm({ name: '', email: '', mobile: '' }); setStaffMsg(''); setSetupLink(''); setShowAddStaff(true); }}
+                    onClick={() => { setStaffForm({ name: '', email: '', mobile: '', password: '' }); setStaffMsg(''); setSetupLink(''); setShowAddStaff(true); }}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-bold text-sm border-0 cursor-pointer"
                     style={{ background: '#00d790', color: '#081538' }}
                   >
@@ -692,6 +692,10 @@ export default function Admin() {
                     <label className="grid gap-1 text-xs font-semibold text-slate-600">
                       Mobile
                       <input placeholder="+91 9876543210" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                    </label>
+                    <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                      Password * (min 8 chars)
+                      <input required type="password" minLength={8} placeholder="Set login password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
                     </label>
                     {staffMsg && <div className="text-xs text-red-600">{staffMsg}</div>}
                     {setupLink && (

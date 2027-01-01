@@ -810,10 +810,13 @@ const updateLeadWorkflow = async (req, res) => {
 // POST /api/v1/training/admin/staff (admin adds staff; returns password setup token/link)
 const addStaff = async (req, res) => {
   try {
-    const { name, email, mobile } = req.body || {};
+    const { name, email, mobile, password } = req.body || {};
     const trimmedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (!name || !trimmedEmail) {
       return res.status(400).json({ success: false, message: 'Name and email are required.' });
+    }
+    if (password && String(password).length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters.' });
     }
     const db = getPrisma();
     const existing = await db.adminUser.findUnique({ where: { email: trimmedEmail } });
@@ -822,7 +825,7 @@ const addStaff = async (req, res) => {
     }
     const crypto = require('crypto');
     const { hashPassword } = require('../middleware/auth');
-    const tempPassword = crypto.randomBytes(16).toString('hex');
+    const chosenPassword = password && String(password).length >= 8 ? String(password) : crypto.randomBytes(16).toString('hex');
     const staff = await db.adminUser.create({
       data: {
         name: name.trim(),
@@ -830,7 +833,7 @@ const addStaff = async (req, res) => {
         mobile: mobile || null,
         role: 'STAFF',
         isActive: true,
-        passwordHash: hashPassword(tempPassword),
+        passwordHash: hashPassword(chosenPassword),
       },
       select: { id: true, name: true, email: true, mobile: true, role: true, isActive: true },
     });
