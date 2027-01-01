@@ -146,8 +146,17 @@ export default function Training() {
       {/* Sticky Navbar */}
       <header className="et-nav">
         <div className="training-container et-nav-inner">
-          <Link to="/" className="et-brand">
-            <img src="/eazzio-training-logo.png" alt="Eazzio Training" style={{ height: 38, width: 'auto', display: 'block' }} />
+          <Link to="/" className="et-brand" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', fontWeight: 900, fontSize: '1.35rem', letterSpacing: '-0.04em', color: '#0B1437', lineHeight: 1 }}>
+              e
+              <svg width="16" height="17" viewBox="0 0 24 24" fill="#0CD693" style={{ margin: '0 1px', transform: 'translateY(1px)' }} aria-hidden="true">
+                <path d="M12 2L3 21l9-4.5L21 21L12 2z" />
+              </svg>
+              zzio
+            </span>
+            <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.16em', color: '#0CD693', textTransform: 'uppercase', marginTop: 2 }}>
+              TRAINING
+            </span>
           </Link>
           <nav className="et-nav-links">
             <a href="#services">Services</a>
