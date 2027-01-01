@@ -117,5 +117,6 @@ temp/
 
 # I. Internal docs & agent files (kept local, never pushed to GitHub)
 AGENTS.md
+prd.md
 docs/
 *.docx
