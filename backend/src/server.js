@@ -1,13 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const { PrismaClient } = require('@prisma/client');
+const { prisma } = require('./lib/prisma');
 const trainingRoutes = require('./routes/trainingRoutes');
 const { requestLogger } = require('./middleware/requestLogger');
 
 dotenv.config();
 
-const prisma = new PrismaClient();
 const app = express();
 app.use(requestLogger);
 

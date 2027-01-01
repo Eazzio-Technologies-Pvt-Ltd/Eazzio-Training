@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const {
   submitInterest,
   listSessions,
@@ -17,32 +18,17 @@ const certificateController = require('../controllers/certificateController');
 
 const router = express.Router();
 
-// In-memory sliding-window rate limiter: 10 requests per 5 min per IP
-const rateStore = new Map();
-const WINDOW_MS = 5 * 60 * 1000;
-const MAX_REQUESTS = 10;
-
-function interestRateLimit(req, res, next) {
-  const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
-  const now = Date.now();
-  const entry = rateStore.get(ip) || { count: 0, resetAt: now + WINDOW_MS };
-
-  if (now > entry.resetAt) {
-    entry.count = 0;
-    entry.resetAt = now + WINDOW_MS;
-  }
-
-  entry.count += 1;
-  rateStore.set(ip, entry);
-
-  if (entry.count > MAX_REQUESTS) {
-    return res.status(429).json({
-      success: false,
-      message: 'Too many requests. Please try again after 5 minutes.',
-    });
-  }
-  return next();
-}
+// Maintained per-process rate limiter (use Redis store when scaling horizontally across instances)
+const interestRateLimit = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again after 5 minutes.',
+  },
+});
 
 router.get('/sessions', listSessions);
 router.get('/sessions/:slug', getSessionBySlug);

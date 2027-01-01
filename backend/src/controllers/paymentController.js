@@ -1,10 +1,8 @@
 const crypto = require('crypto');
-const { PrismaClient } = require('@prisma/client');
+const { prisma } = require('../lib/prisma');
 const { sendEmail } = require('../utils/sendEmail');
 
-let prisma;
 function getPrisma() {
-  if (!prisma) prisma = new PrismaClient();
   return prisma;
 }
 
