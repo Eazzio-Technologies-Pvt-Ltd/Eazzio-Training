@@ -1,4 +1,4 @@
-const { PrismaClient } = require('@prisma/client');
+const { prisma } = require('../lib/prisma');
 const {
   verifyPassword,
   signToken,
@@ -8,9 +8,7 @@ const {
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
-let prisma;
 function getPrisma() {
-  if (!prisma) prisma = new PrismaClient();
   return prisma;
 }
 
@@ -959,24 +957,59 @@ const refreshSession = async (req, res) => {
       where: { tokenHash },
       include: { user: true },
     });
-    if (!existing || existing.revokedAt || existing.expiresAt < new Date()) {
-      return res.status(401).json({ success: false, message: 'Refresh token expired or revoked.' });
+    if (!existing || existing.expiresAt < new Date()) {
+      return res.status(401).json({ success: false, message: 'Refresh token expired or invalid.' });
+    }
+    if (existing.revokedAt) {
+      // Reuse of a revoked refresh token: revoke all active tokens for this user
+      await db.refreshToken.updateMany({
+        where: { userId: existing.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      console.warn(JSON.stringify({
+        ts: new Date().toISOString(),
+        level: 'warn',
+        event: 'refresh_token_reuse_detected',
+        userId: existing.userId,
+      }));
+      return res.status(401).json({
+        success: false,
+        message: 'Refresh token reuse detected. Please log in again.',
+      });
     }
     if (!existing.user || existing.user.isActive === false) {
       return res.status(403).json({ success: false, message: 'Account is disabled.' });
     }
 
     const nextRefresh = generateRefreshToken();
-    await db.$transaction([
-      db.refreshToken.update({ where: { id: existing.id }, data: { revokedAt: new Date() } }),
-      db.refreshToken.create({
+    const rotated = await db.$transaction(async (tx) => {
+      const claim = await tx.refreshToken.updateMany({
+        where: { id: existing.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      if (claim.count === 0) {
+        await tx.refreshToken.updateMany({
+          where: { userId: existing.userId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        return false;
+      }
+      await tx.refreshToken.create({
         data: {
           userId: existing.userId,
           tokenHash: hashRefreshToken(nextRefresh),
           expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
         },
-      }),
-    ]);
+      });
+      return true;
+    });
+
+    if (!rotated) {
+      return res.status(401).json({
+        success: false,
+        message: 'Refresh token reuse detected. Please log in again.',
+      });
+    }
 
     const u = existing.user;
     const token = signToken({ sub: u.id, email: u.email, role: u.role, name: u.name });

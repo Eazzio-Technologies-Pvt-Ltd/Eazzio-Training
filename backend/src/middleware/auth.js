@@ -49,12 +49,7 @@ function verifyToken(token) {
   return decoded;
 }
 
-const { PrismaClient } = require('@prisma/client');
-let prismaClient;
-function getAuthPrisma() {
-  if (!prismaClient) prismaClient = new PrismaClient();
-  return prismaClient;
-}
+const { prisma } = require('../lib/prisma');
 
 function requireRole(...allowedRoles) {
   return async (req, res, next) => {
@@ -65,18 +60,18 @@ function requireRole(...allowedRoles) {
       if (!decoded) {
         return res.status(401).json({ success: false, message: 'Unauthorized.' });
       }
-      if (!allowedRoles.includes(decoded.role)) {
-        return res.status(403).json({ success: false, message: 'Forbidden: insufficient role.' });
-      }
-      // Check live DB isActive status so disabled users lose access immediately
-      const user = await getAuthPrisma().adminUser.findUnique({
+      // Always verify live DB account status and current role (prevents demoted JWT privilege retention)
+      const user = await prisma.adminUser.findUnique({
         where: { id: decoded.sub },
-        select: { isActive: true, role: true },
+        select: { isActive: true, role: true, email: true, name: true },
       });
       if (!user || !user.isActive) {
         return res.status(403).json({ success: false, message: 'Account is disabled.' });
       }
-      req.admin = decoded;
+      if (!allowedRoles.includes(user.role)) {
+        return res.status(403).json({ success: false, message: 'Forbidden: insufficient role.' });
+      }
+      req.admin = { ...decoded, role: user.role, email: user.email, name: user.name };
       return next();
     } catch {
       return res.status(401).json({ success: false, message: 'Unauthorized.' });
