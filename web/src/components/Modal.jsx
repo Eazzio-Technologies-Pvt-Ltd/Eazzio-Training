@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ open = true, title, onClose, children }) {
+  if (!open) return null;
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"

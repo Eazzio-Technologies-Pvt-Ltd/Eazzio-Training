@@ -679,36 +679,38 @@ export default function Admin() {
                     Password setup link: <strong>{setupLink}</strong>
                   </div>
                 )}
-                <Modal open={showAddStaff} title="Add New Staff Member" onClose={() => setShowAddStaff(false)}>
-                  <form onSubmit={async (e) => { await handleAddStaff(e); }} className="grid gap-3.5">
-                    <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                      Full Name *
-                      <input required placeholder="e.g. Priya Sharma" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
-                    </label>
-                    <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                      Email *
-                      <input required type="email" placeholder="staff@eazzio.com" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
-                    </label>
-                    <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                      Mobile
-                      <input placeholder="+91 9876543210" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
-                    </label>
-                    <label className="grid gap-1 text-xs font-semibold text-slate-600">
-                      Password * (min 8 chars)
-                      <input required type="password" minLength={8} placeholder="Set login password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
-                    </label>
-                    {staffMsg && <div className="text-xs text-red-600">{staffMsg}</div>}
-                    {setupLink && (
-                      <div className="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 break-all">
-                        Password setup link: <strong>{setupLink}</strong>
+                {showAddStaff && (
+                  <Modal open={showAddStaff} title="Add New Staff Member" onClose={() => setShowAddStaff(false)}>
+                    <form onSubmit={async (e) => { await handleAddStaff(e); }} className="grid gap-3.5">
+                      <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                        Full Name *
+                        <input required placeholder="e.g. Priya Sharma" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                      </label>
+                      <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                        Email *
+                        <input required type="email" placeholder="staff@eazzio.com" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                      </label>
+                      <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                        Mobile
+                        <input placeholder="+91 9876543210" value={staffForm.mobile} onChange={(e) => setStaffForm({ ...staffForm, mobile: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                      </label>
+                      <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                        Password * (min 8 chars)
+                        <input required type="password" minLength={8} placeholder="Set login password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} className="p-2.5 rounded-lg border border-slate-300 text-sm bg-white font-normal" />
+                      </label>
+                      {staffMsg && <div className="text-xs text-red-600">{staffMsg}</div>}
+                      {setupLink && (
+                        <div className="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 break-all">
+                          Password setup link: <strong>{setupLink}</strong>
+                        </div>
+                      )}
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button type="button" onClick={() => setShowAddStaff(false)} className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white cursor-pointer">Cancel</button>
+                        <button type="submit" className="px-4 py-2 rounded-lg font-bold text-sm border-0 cursor-pointer" style={{ background: '#00d790', color: '#081538' }}>Save Staff</button>
                       </div>
-                    )}
-                    <div className="flex justify-end gap-2 pt-2">
-                      <button type="button" onClick={() => setShowAddStaff(false)} className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white cursor-pointer">Cancel</button>
-                      <button type="submit" className="px-4 py-2 rounded-lg font-bold text-sm border-0 cursor-pointer" style={{ background: '#00d790', color: '#081538' }}>Save Staff</button>
-                    </div>
-                  </form>
-                </Modal>
+                    </form>
+                  </Modal>
+                )}
                 <table className="w-full border-collapse text-sm">
                   <thead><tr className="bg-slate-50 text-left text-xs uppercase text-slate-500"><th className="p-3">Name</th><th>Email</th><th>Role</th><th className="p-3">Status</th></tr></thead>
                   <tbody>
