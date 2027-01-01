@@ -59,6 +59,7 @@ export default function ClientProfile() {
     if (res.ok) {
       localStorage.removeItem('et_token');
       localStorage.removeItem('et_user');
+      localStorage.removeItem('et_refresh_token');
       navigate('/');
     } else {
       toast.error('Unable to delete account right now.');

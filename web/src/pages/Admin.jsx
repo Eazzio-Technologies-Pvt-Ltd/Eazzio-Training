@@ -84,10 +84,19 @@ export default function Admin() {
   }, [token, navigate]);
 
   const handleLogout = () => {
+    const refreshToken = localStorage.getItem('et_refresh_token');
+    if (refreshToken) {
+      fetch(`${API_BASE}/api/v1/training/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      }).catch(() => {});
+    }
     localStorage.removeItem('et_admin_token');
     localStorage.removeItem('et_admin_user');
     localStorage.removeItem('et_token');
     localStorage.removeItem('et_user');
+    localStorage.removeItem('et_refresh_token');
     setToken('');
     navigate('/');
   };
